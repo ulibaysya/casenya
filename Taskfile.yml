@@ -1,0 +1,23 @@
+# yaml-language-server: $schema=https://taskfile.dev/schema.json
+
+version: "3"
+
+env:
+  GOTOOLCHAIN: local
+
+tasks:
+  build:
+    env:
+      CGO_ENABLED: 0
+    cmds:
+      - go build -ldflags="-s -w" -o {{.ROOT_DIR}}/bin/hub {{.ROOT_DIR}}/cmd/hub
+  test:unit:
+    env:
+      CGO_ENABLED: 1
+    cmds:
+      - go test -count=1 -race {{.ROOT_DIR}}/internal/...
+  test:integration:
+    env:
+      CGO_ENABLED: 1
+    cmds:
+      - go test -count=1 -race -tags=integration {{.ROOT_DIR}}/internal/...
