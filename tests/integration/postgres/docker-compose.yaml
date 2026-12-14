@@ -1,0 +1,26 @@
+name: casenya-test
+services:
+  db:
+    image: postgres:19.0
+    environment:
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: casenya_test
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U user -d casenya_test"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    ports:
+      - 54322:5432
+  migrations:
+    image: ghcr.io/pressly/goose:latest
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - ../../../migrations:/migrations
+    environment:
+      GOOSE_DRIVER: postgres
+      GOOSE_DBSTRING: "postgres://user:password@db:5432/casenya_test?sslmode=disable"
+    command: ["up"]
