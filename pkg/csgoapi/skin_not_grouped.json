@@ -1,0 +1,57 @@
+[
+    {
+        "id": "some-id",
+        "skin_id": "some-skin-id",
+        "name": "some-name",
+        "description": "some-desc",
+        "weapon": {
+            "id": "some-weapon-id",
+            "weapon_id": 7,
+            "name": "some-weapon-name"
+        },
+        "category": {
+            "id": "some-category-id",
+            "name": "some-category-name"
+        },
+        "pattern": {
+            "id": "some-pattern-id",
+            "name": "some-pattern-name"
+        },
+        "min_float": 0.1,
+        "max_float": 0.7,
+        "wear": {
+            "id": "some-wear-id",
+            "name": "some-wear-name"
+        },
+        "stattrak": true,
+        "souvenir": false,
+        "paint_index": "some-paint-index",
+        "rarity": {
+            "id": "some-rarity-id",
+            "name": "some-rarity-name",
+            "color": "some-rarity-color"
+        },
+        "market_hash_name": "some-market_hash_name",
+        "special_notes": [
+            {
+                "source": "some-special_note-source",
+                "text": "some-special_note-text"
+            }
+        ],
+        "team": {
+            "id": "some-team-id",
+            "name": "some-team-name"
+        },
+        "style": {
+            "id": 7,
+            "name": "some-style-name",
+            "url": "some-style-url"
+        },
+        "legacy_model": true,
+        "image": "some-image",
+        "original": {
+            "name": "some-original-name",
+            "image_inventory": "some-original-image_inventory"
+        }
+    }
+]
