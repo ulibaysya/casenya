@@ -12,18 +12,18 @@ CREATE TABLE IF NOT EXISTS item_tag_keys (
 );
 CREATE TABLE IF NOT EXISTS item_tag_values (
     id bigserial PRIMARY KEY,
-    item_tag_key_id bigint NOT NULL REFERENCES item_tag_keys (id),
+    key_id bigint NOT NULL REFERENCES item_tag_keys (id),
     name text NOT NULL,
-    UNIQUE (item_tag_key_id, name),
-    UNIQUE (item_tag_key_id, id)
+    UNIQUE (key_id, name),
+    UNIQUE (key_id, id)
 );
 
 CREATE TABLE IF NOT EXISTS item_tag_relations (
     item_id bigint NOT NULL REFERENCES items (id),
-    item_tag_key_id bigint NOT NULL,
-    item_tag_value_id bigint NOT NULL,
-    PRIMARY KEY (item_id, item_tag_key_id),
-    FOREIGN KEY (item_tag_key_id, item_tag_value_id) REFERENCES item_tag_values (item_tag_key_id, id)
+    key_id bigint NOT NULL,
+    value_id bigint NOT NULL,
+    PRIMARY KEY (item_id, key_id),
+    FOREIGN KEY (key_id, value_id) REFERENCES item_tag_values (key_id, id)
 );
 
 -- +goose Down
