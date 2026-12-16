@@ -142,7 +142,7 @@ func TestItemCreate_SomeTags(t *testing.T) {
 		SELECT r.item_id, k.name, v.name
 		FROM item_tag_relations AS r 
 		JOIN item_tag_values AS v ON v.id = r.item_tag_value_id 
-		JOIN item_tag_keys AS k ON k.id = v.key_id;
+		JOIN item_tag_keys AS k ON k.id = v.item_tag_key_id;
 	`)
 	r.NoError(err, "querying item tags")
 	tagRows, err := pgx.CollectRows(rows, pgx.RowToStructByPos[tagRow])
