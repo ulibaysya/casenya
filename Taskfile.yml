@@ -11,7 +11,7 @@ tasks:
       CGO_ENABLED: 0
     cmds:
       - go build -ldflags="-s -w" -o {{.ROOT_DIR}}/bin/hub {{.ROOT_DIR}}/cmd/hub
-  test:unit:
+  test:
     env:
       CGO_ENABLED: 1
     cmds:
