@@ -2,11 +2,13 @@ package csgoapi
 
 import (
 	_ "embed"
+	"encoding/json/v2"
 	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"testing"
 
+	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
 
@@ -85,4 +87,55 @@ func TestSkinsNotGrouped_JSON(t *testing.T) {
 
 	r.Len(gotSkinsNotGrouped, 1)
 	r.Equal(skinNotGrouped, gotSkinsNotGrouped[0])
+}
+
+func TestSkinsNotGrouped_Encoded(t *testing.T) {
+	r := require.New(t)
+	a := assert.New(t)
+
+	server := httptest.NewTestServer(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if !a.NoError(json.MarshalWrite(w, []SkinNotGrouped{skinNotGrouped})) {
+			w.WriteHeader(http.StatusInternalServerError)
+			return
+		}
+	}))
+
+	c := NewClient(ClientConfig{
+		HTTPClient: server.Client(),
+	})
+
+	skinsNotGrouped, err := c.SkinsNotGrouped(t.Context())
+	r.NoError(err, "getting skins not grouped")
+
+	r.Len(skinsNotGrouped, 1)
+	r.Equal(skinNotGrouped, skinsNotGrouped[0])
+}
+
+func TestSkinNotGrouped_Request(t *testing.T) {
+	r := require.New(t)
+	a := assert.New(t)
+
+	server := httptest.NewTestServer(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if !a.NotNil(r.TLS) {
+			w.WriteHeader(http.StatusInternalServerError)
+			return
+		}
+		if !a.Equal("raw.githubusercontent.com", r.Host) {
+			w.WriteHeader(http.StatusInternalServerError)
+			return
+		}
+		if !a.Equal("/ByMykel/CSGO-API/main/public/api/en/skins_not_grouped.json", r.URL.String()) {
+			w.WriteHeader(http.StatusInternalServerError)
+			return
+		}
+		fmt.Fprint(w, skinNotGroupedJSON) //nolint:errcheck
+	}))
+	server.URL = "https://raw.githubusercontent.com"
+
+	apiClient := NewClient(ClientConfig{
+		HTTPClient: server.Client(),
+	})
+
+	_, err := apiClient.SkinsNotGrouped(t.Context())
+	r.NoError(err, "getting skins not grouped")
 }
