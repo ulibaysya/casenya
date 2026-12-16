@@ -18,7 +18,7 @@ func NewClient(cfg ClientConfig) *Client {
 
 	return &Client{
 		httpClient: cfg.HTTPClient,
-		baseURL:    cfg.BaseURL,
+		baseURL:    strings.TrimRight(cfg.BaseURL, "/") + "/" + string(cfg.Language),
 	}
 }
 
@@ -69,8 +69,6 @@ func (c *ClientConfig) setDefaults() {
 	if c.Language == "" {
 		c.Language = LanguageEN
 	}
-
-	c.BaseURL = strings.TrimRight(c.BaseURL, "/") + "/" + string(c.Language)
 }
 
 type HTTPClient interface {
