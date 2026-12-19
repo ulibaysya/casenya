@@ -40,32 +40,32 @@ func SkinsNotGrouped(skinsNG []csgoapi.SkinNotGrouped) []item.ExternalItem {
 func ForWeaponTags(weapon csgoapi.SkinNotGrouped) []item.Tag {
 	return []item.Tag{
 		{
-			Key:    string(itemtag.KeyCategory),
-			Values: []string{string(itemtag.CategoryWeapon)},
+			Key:   string(itemtag.KeyCategory),
+			Value: string(itemtag.CategoryWeapon),
 		},
 		{
-			Key:    string(itemtag.KeyWeaponCategory),
-			Values: []string{Name(weapon.Category.Name)},
+			Key:   string(itemtag.KeyWeaponCategory),
+			Value: Name(weapon.Category.Name),
 		},
 		{
-			Key:    string(itemtag.KeyWeaponType),
-			Values: []string{Name(weapon.Weapon.Name)},
+			Key:   string(itemtag.KeyWeaponType),
+			Value: Name(weapon.Weapon.Name),
 		},
 		{
-			Key:    string(itemtag.KeyPattern),
-			Values: []string{Name(weapon.Pattern.Name)},
+			Key:   string(itemtag.KeyPattern),
+			Value: Name(weapon.Pattern.Name),
 		},
 		{
-			Key:    string(itemtag.KeyWear),
-			Values: []string{string(Wear(weapon.Wear))},
+			Key:   string(itemtag.KeyWear),
+			Value: string(Wear(weapon.Wear)),
 		},
 		{
-			Key:    string(itemtag.KeyVariant),
-			Values: []string{string(Variant(weapon.Stattrak, weapon.Souvenir))},
+			Key:   string(itemtag.KeyVariant),
+			Value: string(Variant(weapon.Stattrak, weapon.Souvenir)),
 		},
 		{
-			Key:    string(itemtag.KeyWeaponRarity),
-			Values: []string{Name(weapon.Rarity.Name)},
+			Key:   string(itemtag.KeyWeaponRarity),
+			Value: Name(weapon.Rarity.Name),
 		},
 	}
 }
@@ -73,24 +73,24 @@ func ForWeaponTags(weapon csgoapi.SkinNotGrouped) []item.Tag {
 func ForKnifeTags(knife csgoapi.SkinNotGrouped) []item.Tag {
 	return []item.Tag{
 		{
-			Key:    string(itemtag.KeyCategory),
-			Values: []string{string(itemtag.CategoryKnife)},
+			Key:   string(itemtag.KeyCategory),
+			Value: string(itemtag.CategoryKnife),
 		},
 		{
-			Key:    string(itemtag.KeyKnifeType),
-			Values: []string{string(knife.Weapon.Name)},
+			Key:   string(itemtag.KeyKnifeType),
+			Value: string(knife.Weapon.Name),
 		},
 		{
-			Key:    string(itemtag.KeyPattern),
-			Values: []string{Name(knife.Pattern.Name)},
+			Key:   string(itemtag.KeyPattern),
+			Value: Name(knife.Pattern.Name),
 		},
 		{
-			Key:    string(itemtag.KeyWear),
-			Values: []string{string(Wear(knife.Wear))},
+			Key:   string(itemtag.KeyWear),
+			Value: string(Wear(knife.Wear)),
 		},
 		{
-			Key:    string(itemtag.KeyVariant),
-			Values: []string{string(Variant(knife.Stattrak, knife.Souvenir))},
+			Key:   string(itemtag.KeyVariant),
+			Value: string(Variant(knife.Stattrak, knife.Souvenir)),
 		},
 	}
 }
@@ -98,20 +98,20 @@ func ForKnifeTags(knife csgoapi.SkinNotGrouped) []item.Tag {
 func ForGlovesTags(gloves csgoapi.SkinNotGrouped) []item.Tag {
 	return []item.Tag{
 		{
-			Key:    string(itemtag.KeyCategory),
-			Values: []string{string(itemtag.CategoryGloves)},
+			Key:   string(itemtag.KeyCategory),
+			Value: string(itemtag.CategoryGloves),
 		},
 		{
-			Key:    string(itemtag.KeyGlovesType),
-			Values: []string{string(gloves.Weapon.Name)},
+			Key:   string(itemtag.KeyGlovesType),
+			Value: string(gloves.Weapon.Name),
 		},
 		{
-			Key:    string(itemtag.KeyPattern),
-			Values: []string{Name(gloves.Pattern.Name)},
+			Key:   string(itemtag.KeyPattern),
+			Value: Name(gloves.Pattern.Name),
 		},
 		{
-			Key:    string(itemtag.KeyWear),
-			Values: []string{string(Wear(gloves.Wear))},
+			Key:   string(itemtag.KeyWear),
+			Value: string(Wear(gloves.Wear)),
 		},
 	}
 }
