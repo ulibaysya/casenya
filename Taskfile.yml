@@ -4,6 +4,9 @@ version: "3"
 
 env:
   GOTOOLCHAIN: local
+vars:
+  RACE: '{{.RACE | default "true"}}'
+  RACE_FLAG: '{{if eq .RACE "true"}}-race{{end}}'
 
 tasks:
   build:
@@ -15,9 +18,9 @@ tasks:
     env:
       CGO_ENABLED: 1
     cmds:
-      - go test -count=1 -race {{.ROOT_DIR}}/...
+      - go test -count=1 {{.RACE_FLAG}} {{.ROOT_DIR}}/...
   test:integration:
     env:
       CGO_ENABLED: 1
     cmds:
-      - go test -count=1 -race -tags=integration {{.ROOT_DIR}}/...
+      - go test -count=1 {{.RACE_FLAG}} -tags=integration {{.ROOT_DIR}}/...
