@@ -4,13 +4,17 @@ package synchronizer
 
 import (
 	"context"
-	"crypto/sha256"
 	"testing"
 	"time"
 
 	"github.com/stretchr/testify/require"
 	"github.com/ulibaysya/casenya/internal/modules/item"
 	"github.com/ulibaysya/casenya/tests/integration/postgres"
+)
+
+const (
+	emptyExternalID = ""
+	emptyName       = ""
 )
 
 func TestSearch_ByExternalID(t *testing.T) {
@@ -25,19 +29,19 @@ func TestSearch_ByExternalID(t *testing.T) {
 	var someItemID int64
 	r.NoError(db.QueryRow(ctx, "INSERT INTO items(name) VALUES ('some-name') RETURNING id").Scan(&someItemID), "creating some item")
 	someItemExternalID := "some-external-item-id"
-	someItemHash := sha256.Sum256([]byte("some-item-hash"))
+	someItemHash := []byte("some-item-hash")
 	_, err := db.Exec(ctx, "INSERT INTO items_syncdata(item_id, external_id, hash) VALUES ($1, $2, $3)", someItemID, someItemExternalID, someItemHash[:])
-	r.NoError(err, "adding some item sync data")
+	r.NoError(err, "creating some item sync data")
 
 	sync := synchronization{
 		conn: db,
 	}
 
-	gotFoundItem, err := sync.searchItem(ctx, someItemExternalID, nil, "")
-	r.ErrorIs(err, nil)
+	gotFoundItem, err := sync.searchItem(ctx, someItemExternalID, nil, emptyName)
+	r.NoError(err, "searchin item")
 	r.Equal(foundItem{
-		id:           someItemID,
-		hash:         someItemHash[:],
+		id:      someItemID,
+		hash:    someItemHash[:],
 		byExtID: true,
 	}, gotFoundItem)
 }
@@ -54,19 +58,19 @@ func TestSearch_ByHash(t *testing.T) {
 	var someItemID int64
 	r.NoError(db.QueryRow(ctx, "INSERT INTO items(name) VALUES ('some-name') RETURNING id").Scan(&someItemID), "creating some item")
 	someItemExternalID := "some-external-item-id"
-	someItemHash := sha256.Sum256([]byte("some-item-hash"))
+	someItemHash := []byte("some-item-hash")
 	_, err := db.Exec(ctx, "INSERT INTO items_syncdata(item_id, external_id, hash) VALUES ($1, $2, $3)", someItemID, someItemExternalID, someItemHash[:])
-	r.NoError(err, "adding some item sync data")
+	r.NoError(err, "creating some item sync data")
 
 	sync := synchronization{
 		conn: db,
 	}
 
-	gotFoundItem, err := sync.searchItem(ctx, "", someItemHash[:], "")
-	r.ErrorIs(err, nil)
+	gotFoundItem, err := sync.searchItem(ctx, emptyExternalID, someItemHash[:], emptyName)
+	r.NoError(err, "searching item")
 	r.Equal(foundItem{
-		id:           someItemID,
-		hash:         someItemHash[:],
+		id:      someItemID,
+		hash:    someItemHash[:],
 		byExtID: false,
 	}, gotFoundItem)
 }
@@ -84,19 +88,19 @@ func TestSearch_ByName(t *testing.T) {
 	someName := "some-name"
 	r.NoError(db.QueryRow(ctx, "INSERT INTO items(name) VALUES ($1) RETURNING id", someName).Scan(&someItemID), "creating some item")
 	someItemExternalID := "some-external-item-id"
-	someItemHash := sha256.Sum256([]byte("some-item-hash"))
+	someItemHash := []byte("some-item-hash")
 	_, err := db.Exec(ctx, "INSERT INTO items_syncdata(item_id, external_id, hash) VALUES ($1, $2, $3)", someItemID, someItemExternalID, someItemHash[:])
-	r.NoError(err, "adding some item sync data")
+	r.NoError(err, "creating some item sync data")
 
 	sync := synchronization{
 		conn: db,
 	}
 
-	gotFoundItem, err := sync.searchItem(ctx, "", nil, someName)
-	r.ErrorIs(err, nil)
+	gotFoundItem, err := sync.searchItem(ctx, emptyExternalID, nil, someName)
+	r.NoError(err)
 	r.Equal(foundItem{
-		id:           someItemID,
-		hash:         someItemHash[:],
+		id:      someItemID,
+		hash:    someItemHash[:],
 		byExtID: false,
 	}, gotFoundItem)
 }
@@ -114,7 +118,7 @@ func TestSearch_NotFound(t *testing.T) {
 		conn: db,
 	}
 
-	gotFoundItem, err := sync.searchItem(ctx, "", nil, "")
+	gotFoundItem, err := sync.searchItem(ctx, emptyExternalID, nil, emptyName)
 	r.ErrorIs(err, item.ErrNotFound)
 	r.Equal(foundItem{}, gotFoundItem)
 }
