@@ -1,6 +1,6 @@
 package item
 
 type Tag struct {
-	Key    string
-	Values []string
+	Key   string
+	Value string
 }

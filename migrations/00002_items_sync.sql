@@ -20,7 +20,7 @@ INSERT INTO item_tag_keys (name, is_public, is_sync_managed)
         ('pattern', TRUE, TRUE),
         ('wear', TRUE, TRUE),
         ('variant', TRUE, TRUE);
-INSERT INTO item_tag_values (item_tag_key_id, name)
+INSERT INTO item_tag_values (key_id, name)
 SELECT k.id, v.value
 FROM item_tag_keys AS k
 JOIN (
@@ -68,17 +68,17 @@ DROP TABLE items_syncdata;
 WITH values_to_del AS (
     SELECT v.id
     FROM item_tag_values AS v
-    JOIN item_tag_keys AS k ON v.item_tag_key_id = k.id
+    JOIN item_tag_keys AS k ON v.key_id = k.id
     WHERE k.is_sync_managed
 )
 DELETE FROM item_tag_relations AS r
     USING values_to_del AS del
-    WHERE r.item_tag_value_id = del.id;
+    WHERE r.value_id = del.id;
 
 WITH values_to_del AS (
     SELECT v.id
     FROM item_tag_values AS v
-    JOIN item_tag_keys AS k ON v.item_tag_key_id = k.id
+    JOIN item_tag_keys AS k ON v.key_id = k.id
     WHERE k.is_sync_managed
 )
 DELETE FROM item_tag_values AS v

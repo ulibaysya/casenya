@@ -59,27 +59,28 @@ func buildTagsValuesInsertSQL(tags []item.Tag) (string, []any) {
 	tagsValues, tagsArgs := buildTagsValues(tags)
 
 	return fmt.Sprintf(`
-		INSERT INTO item_tag_values (item_tag_key_id, name)
+		INSERT INTO item_tag_values (key_id, name)
 		SELECT
 			k.id,
 			t.value_name
 		FROM item_tag_keys AS k
 		JOIN (
 			%v
-		) AS t (key_name, value_name) ON k.name = t.key_name
+		) as t (key_name, value_name) on t.key_name = k.name
 		ON CONFLICT DO NOTHING;
 	`, tagsValues), tagsArgs
 }
 
-// Make sure that len(tags) != 0 and each tag len(Values) != 0
+// Make sure that len(tags) != 0
 func buildTagsRealtionsInsertSQL(itemID int64, tags []item.Tag) (string, []any) {
 	tagsValues, tagsArgs := buildTagsValues(tags)
 	latestIndex := len(tagsArgs) + 1
 	tagsArgs = append(tagsArgs, itemID)
 	return fmt.Sprintf(`
-		INSERT INTO item_tag_relations (item_id, item_tag_value_id)
+		INSERT INTO item_tag_relations (item_id, key_id, value_id)
 		SELECT
 			$%d,
+			k.id,
 			v.id
 		FROM item_tag_values AS v
 		JOIN (
@@ -87,45 +88,30 @@ func buildTagsRealtionsInsertSQL(itemID int64, tags []item.Tag) (string, []any) 
 		) AS t (key_name, value_name) ON t.value_name = v.name
 		JOIN item_tag_keys AS k
 			ON
-				t.key_name = k.name
-				AND v.item_tag_key_id = k.id;
+				k.name = t.key_name
+				AND k.id = v.key_id;
 	`, latestIndex, tagsValues), tagsArgs
 }
 
-// Make sure that len(tags) != 0 and each tag len(Values) != 0
+// Make sure that len(tags) != 0
 func buildTagsValues(tags []item.Tag) (string, []any) {
 	b := &strings.Builder{}
 
-	keyIndex := 1
-	valueIndex := 2
-	fmt.Fprintf(b, `
+	b.WriteString(`
 		VALUES
-		($%d, $%d)
-	`, keyIndex, valueIndex)
-	valueIndex += 1
-	args := []any{tags[0].Key, tags[0].Values[0]}
+		($1, $2)
+	`)
+	args := []any{tags[0].Key, tags[0].Value}
 
-	for _, value := range tags[0].Values[1:] {
+	keyIndex := 3
+	valueIndex := keyIndex + 1
+	for _, tag := range tags[1:] {
+		args = append(args, tag.Key, tag.Value)
 		fmt.Fprintf(b, `
 			, ($%d, $%d)
 		`, keyIndex, valueIndex)
-		args = append(args, value)
-		valueIndex += 1
-	}
-	keyIndex = valueIndex
-	valueIndex += 1
-
-	for _, tag := range tags[1:] {
-		args = append(args, tag.Key)
-		for _, value := range tag.Values {
-			fmt.Fprintf(b, `
-				, ($%d, $%d)
-			`, keyIndex, valueIndex)
-			args = append(args, value)
-			valueIndex += 1
-		}
-		keyIndex = valueIndex
-		valueIndex += 1
+		keyIndex += 2
+		valueIndex = keyIndex + 1
 	}
 
 	return b.String(), args

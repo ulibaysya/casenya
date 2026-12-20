@@ -15,15 +15,21 @@ type ExternalItem struct {
 }
 
 func (i ExternalItem) Hash() []byte {
-	hash := sha256.New()
+	sum := sha256.Sum256(i.id())
+	return sum[:]
+}
+
+func (i ExternalItem) id() []byte {
+	id := []byte{}
 
 	writeUint64 := func(i uint64) {
 		var buf [8]byte
 		binary.LittleEndian.PutUint64(buf[:], i)
+		id = append(id, buf[:]...)
 	}
 	writeString := func(s string) {
 		writeUint64(uint64(len(s)))
-		hash.Write([]byte(s))
+		id = append(id, []byte(s)...)
 	}
 
 	writeString(i.Name)
@@ -33,20 +39,12 @@ func (i ExternalItem) Hash() []byte {
 	slices.SortFunc(tags, func(t1 Tag, t2 Tag) int {
 		return strings.Compare(t1.Key, t2.Key)
 	})
-	for i, tag := range tags {
-		values := slices.Clone(tag.Values)
-		slices.Sort(values)
-		tags[i].Values = values
-	}
 
 	writeUint64(uint64(len(tags)))
 	for _, tag := range tags {
 		writeString(tag.Key)
-		writeUint64(uint64(len(tag.Values)))
-		for _, value := range tag.Values {
-			writeString(value)
-		}
+		writeString(tag.Value)
 	}
 
-	return hash.Sum(nil)
+	return id
 }

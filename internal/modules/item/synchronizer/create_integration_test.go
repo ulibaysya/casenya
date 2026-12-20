@@ -65,7 +65,7 @@ func TestItemCreate_EmptyTags(t *testing.T) {
 	r.Equal(extItem.Hash(), checkQuery.Hash, "hash")
 }
 
-func TestItemCreate_SomeTags(t *testing.T) {
+func TestItemCreate_WithTags(t *testing.T) {
 	r := require.New(t)
 
 	db := postgres.NewTestDB(t)
@@ -86,20 +86,20 @@ func TestItemCreate_SomeTags(t *testing.T) {
 		ImageURL: "some-image-url",
 		Tags: []item.Tag{
 			{
-				Key:    string(itemtag.KeyCategory),
-				Values: []string{string(itemtag.CategoryWeapon)},
+				Key:   string(itemtag.KeyCategory),
+				Value: string(itemtag.CategoryWeapon),
 			},
 			{
-				Key:    string(itemtag.KeyWeaponCategory),
-				Values: []string{"rifles"},
+				Key:   string(itemtag.KeyWeaponCategory),
+				Value: "rifles",
 			},
 			{
-				Key:    string(itemtag.KeyWear),
-				Values: []string{string(itemtag.WearFT)},
+				Key:   string(itemtag.KeyWear),
+				Value: string(itemtag.WearFT),
 			},
 			{
-				Key:    string(itemtag.KeyPattern),
-				Values: []string{"dragon_lore"},
+				Key:   string(itemtag.KeyPattern),
+				Value: "dragon_lore",
 			},
 		},
 	}
@@ -141,8 +141,8 @@ func TestItemCreate_SomeTags(t *testing.T) {
 	rows, err := db.Query(ctx, `
 		SELECT r.item_id, k.name, v.name
 		FROM item_tag_relations AS r 
-		JOIN item_tag_values AS v ON v.id = r.item_tag_value_id 
-		JOIN item_tag_keys AS k ON k.id = v.item_tag_key_id;
+		JOIN item_tag_values AS v ON v.id = r.value_id 
+		JOIN item_tag_keys AS k ON k.id = v.key_id;
 	`)
 	r.NoError(err, "querying item tags")
 	tagRows, err := pgx.CollectRows(rows, pgx.RowToStructByPos[tagRow])
@@ -156,9 +156,8 @@ func TestItemCreate_SomeTags(t *testing.T) {
 	}
 	for _, tagRow := range tagRows {
 		r.Equal(expectedItemID, tagRow.ItemID)
-		if _, found := tags[tagRow.Key]; !found {
-			t.Fatalf("got unexpected key %v", tagRow.Key)
-		}
+		_, found := tags[tagRow.Key]
+		r.Truef(found, "got unexpcted key: %v", tagRow.Key)
 		delete(tags, tagRow.Key)
 	}
 	r.Len(tags, 0, "some expected tags were not found in database after insert")
