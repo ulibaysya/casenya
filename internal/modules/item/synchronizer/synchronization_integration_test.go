@@ -49,7 +49,7 @@ func TestSynchronizer_StartAlreadyStartedSync(t *testing.T) {
 
 	var acquiredLock bool
 	r.NoError(c.QueryRow(ctx, "SELECT pg_try_advisory_lock(1,1)").Scan(&acquiredLock), "acquring advisory lock")
-	r.Equal(true, acquiredLock, "unsuccessfully acquired lock")
+	r.True(acquiredLock, "unsuccessfully acquired lock")
 
 	syncer := New(pkgslog.DiscardLogger, db)
 
