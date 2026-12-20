@@ -64,3 +64,6 @@ func TestSynchronizer_StartAlreadyStartedSync(t *testing.T) {
 	r.Nil(sync)
 	r.Equal(int32(1), db.Stat().AcquiredConns(), "number of acquired conns after unsuccessful sync start", "1 is our lock")
 }
+
+// TODO test case when synchronization gets false when unlocking advisory lock
+// (impossible case, but we should test it)
