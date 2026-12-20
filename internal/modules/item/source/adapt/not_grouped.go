@@ -15,29 +15,31 @@ func SkinsNotGrouped(skinsNG []csgoapi.SkinNotGrouped) []item.ExternalItem {
 
 	adaptedItems := make([]item.ExternalItem, 0, len(skinsNG))
 	for _, skinNG := range skinsNG {
-		adaptedItem := item.ExternalItem{
+		adaptedItems = append(adaptedItems, item.ExternalItem{
 			ID:       skinNG.ID,
 			Name:     skinNG.Name,
 			ImageURL: skinNG.Image,
-		}
-
-		category := Category(skinNG.Category)
-		switch category {
-		case itemtag.CategoryWeapon:
-			adaptedItem.Tags = ForWeaponTags(skinNG)
-		case itemtag.CategoryKnife:
-			adaptedItem.Tags = ForKnifeTags(skinNG)
-		case itemtag.CategoryGloves:
-			adaptedItem.Tags = ForGlovesTags(skinNG)
-		}
-
-		adaptedItems = append(adaptedItems, adaptedItem)
+			Tags:     AsTags(skinNG),
+		})
 	}
 
 	return adaptedItems
 }
 
-func ForWeaponTags(weapon csgoapi.SkinNotGrouped) []item.Tag {
+func AsTags(skinNG csgoapi.SkinNotGrouped) []item.Tag {
+	switch category := AsCategory(skinNG.Category); category {
+	case itemtag.CategoryWeapon:
+		return AsWeaponTags(skinNG)
+	case itemtag.CategoryKnife:
+		return AsKnifeTags(skinNG)
+	case itemtag.CategoryGloves:
+		return AsGlovesTags(skinNG)
+	}
+
+	return nil
+}
+
+func AsWeaponTags(weapon csgoapi.SkinNotGrouped) []item.Tag {
 	return []item.Tag{
 		{
 			Key:   string(itemtag.KeyCategory),
@@ -45,78 +47,84 @@ func ForWeaponTags(weapon csgoapi.SkinNotGrouped) []item.Tag {
 		},
 		{
 			Key:   string(itemtag.KeyWeaponCategory),
-			Value: Name(weapon.Category.Name),
+			Value: NormalizeName(weapon.Category.Name),
 		},
 		{
 			Key:   string(itemtag.KeyWeaponType),
-			Value: Name(weapon.Weapon.Name),
+			Value: NormalizeName(weapon.Weapon.Name),
 		},
 		{
 			Key:   string(itemtag.KeyPattern),
-			Value: Name(weapon.Pattern.Name),
+			Value: NormalizeName(weapon.Pattern.Name),
 		},
 		{
 			Key:   string(itemtag.KeyWear),
-			Value: string(Wear(weapon.Wear)),
+			Value: string(AsWear(weapon.Wear)),
 		},
 		{
 			Key:   string(itemtag.KeyVariant),
-			Value: string(Variant(weapon.Stattrak, weapon.Souvenir)),
+			Value: string(AsVariant(weapon.Stattrak, weapon.Souvenir)),
 		},
 		{
 			Key:   string(itemtag.KeyWeaponRarity),
-			Value: Name(weapon.Rarity.Name),
+			Value: NormalizeName(weapon.Rarity.Name),
 		},
 	}
 }
 
-func ForKnifeTags(knife csgoapi.SkinNotGrouped) []item.Tag {
+func AsKnifeTags(knife csgoapi.SkinNotGrouped) []item.Tag {
 	return []item.Tag{
 		{
 			Key:   string(itemtag.KeyCategory),
 			Value: string(itemtag.CategoryKnife),
 		},
 		{
-			Key:   string(itemtag.KeyKnifeType),
+			Key: string(itemtag.KeyKnifeType),
+			// TODO normalize
 			Value: string(knife.Weapon.Name),
 		},
 		{
 			Key:   string(itemtag.KeyPattern),
-			Value: Name(knife.Pattern.Name),
+			Value: NormalizeName(knife.Pattern.Name),
 		},
 		{
 			Key:   string(itemtag.KeyWear),
-			Value: string(Wear(knife.Wear)),
+			Value: string(AsWear(knife.Wear)),
 		},
 		{
 			Key:   string(itemtag.KeyVariant),
-			Value: string(Variant(knife.Stattrak, knife.Souvenir)),
+			Value: string(AsVariant(knife.Stattrak, knife.Souvenir)),
 		},
 	}
 }
 
-func ForGlovesTags(gloves csgoapi.SkinNotGrouped) []item.Tag {
+func AsGlovesTags(gloves csgoapi.SkinNotGrouped) []item.Tag {
 	return []item.Tag{
 		{
 			Key:   string(itemtag.KeyCategory),
 			Value: string(itemtag.CategoryGloves),
 		},
 		{
-			Key:   string(itemtag.KeyGlovesType),
+			Key: string(itemtag.KeyGlovesType),
+			// TODO normalize
 			Value: string(gloves.Weapon.Name),
 		},
 		{
 			Key:   string(itemtag.KeyPattern),
-			Value: Name(gloves.Pattern.Name),
+			Value: NormalizeName(gloves.Pattern.Name),
 		},
 		{
 			Key:   string(itemtag.KeyWear),
-			Value: string(Wear(gloves.Wear)),
+			Value: string(AsWear(gloves.Wear)),
 		},
 	}
 }
 
-func Category(category csgoapi.Category) itemtag.Category {
+func NormalizeName(name string) string {
+	return strings.ReplaceAll(strings.ToLower(name), " ", "_")
+}
+
+func AsCategory(category csgoapi.Category) itemtag.Category {
 	const knife = "sfui_invpanel_filter_melee"
 	const gloves = "sfui_invpanel_filter_gloves"
 	switch category.ID {
@@ -129,11 +137,7 @@ func Category(category csgoapi.Category) itemtag.Category {
 	}
 }
 
-func Name(name string) string {
-	return strings.ReplaceAll(strings.ToLower(name), " ", "_")
-}
-
-func Wear(wear csgoapi.Wear) itemtag.Wear {
+func AsWear(wear csgoapi.Wear) itemtag.Wear {
 	const fn = "SFUI_InvTooltip_Wear_Amount_0"
 	const mw = "SFUI_InvTooltip_Wear_Amount_1"
 	const ft = "SFUI_InvTooltip_Wear_Amount_2"
@@ -156,7 +160,8 @@ func Wear(wear csgoapi.Wear) itemtag.Wear {
 	}
 }
 
-func Variant(stattrak bool, souvenir bool) itemtag.Variant {
+// TODO how to handle if caller passes both true?
+func AsVariant(stattrak bool, souvenir bool) itemtag.Variant {
 	if stattrak {
 		return itemtag.VariantST
 	}
