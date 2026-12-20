@@ -1,3 +1,4 @@
+// TODO move this package to item module
 package itemtag
 
 type Key string
