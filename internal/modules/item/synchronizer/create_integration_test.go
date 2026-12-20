@@ -126,9 +126,9 @@ func TestItemCreate_WithTags(t *testing.T) {
 	const expectedItemID = int64(1)
 	r.Equal(expectedItemID, itemRow.ID, "item id")
 	r.Equal(extItem.ImageURL, itemRow.ImageURL, "image url")
-	r.WithinDuration(syncStart, itemRow.AddedAt, 0, "created at")
+	r.WithinDuration(sync.start, itemRow.AddedAt, 0, "created at")
 	r.Equal(extItem.ID, itemRow.ExternalID, "external id")
-	r.WithinDuration(syncStart, itemRow.LastSyncedAt, 0, "last synced at")
+	r.WithinDuration(sync.start, itemRow.LastSyncedAt, 0, "last synced at")
 	r.Equal(extItem.Hash(), itemRow.Hash, "hash")
 
 	type tagRow struct {

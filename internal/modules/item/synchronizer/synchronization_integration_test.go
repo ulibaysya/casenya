@@ -32,6 +32,7 @@ func TestSynchronizer_StartSync(t *testing.T) {
 	r.Equal(false, acquiredLock, "successfully locked, expected fail")
 
 	r.NoError(sync.End(ctx), "ending sync")
+	r.Equal(int32(0), db.Stat().AcquiredConns(), "number of acquired conns after sync end")
 }
 
 func TestSynchronizer_StartAlreadyStartedSync(t *testing.T) {
@@ -59,23 +60,4 @@ func TestSynchronizer_StartAlreadyStartedSync(t *testing.T) {
 	r.ErrorIs(err, item.ErrSyncAlreadyStarted)
 	r.Nil(sync)
 	r.Equal(int32(1), db.Stat().AcquiredConns(), "number of acquired conns after unsuccessful sync start", "1 is our lock")
-}
-
-func TestSynchronizer_SyncEnd(t *testing.T) {
-	r := require.New(t)
-
-	db := postgres.NewTestDB(t)
-	defer db.Close()
-
-	ctx := t.Context()
-
-	syncer := New(pkgslog.DiscardLogger, db)
-
-	sync, err := syncer.StartSync(ctx)
-	r.NoError(err, "starting sync")
-	r.NotNil(sync)
-	r.Equal(int32(1), db.Stat().AcquiredConns(), "number of acquired conns after sync start")
-
-	r.NoError(sync.End(ctx), "ending sync")
-	r.Equal(int32(0), db.Stat().AcquiredConns(), "number of acquired conns after sync end")
 }
