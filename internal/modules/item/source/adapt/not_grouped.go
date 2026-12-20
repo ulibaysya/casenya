@@ -119,7 +119,9 @@ func AsGlovesTags(gloves csgoapi.SkinNotGrouped) []item.Tag {
 }
 
 func NormalizeName(name string) string {
-	return strings.ReplaceAll(strings.ToLower(name), " ", "_")
+	name = strings.TrimSpace(name)
+	name = strings.ToLower(name)
+	return strings.ReplaceAll(name, " ", "_")
 }
 
 func AsCategory(category csgoapi.Category) itemtag.Category {
