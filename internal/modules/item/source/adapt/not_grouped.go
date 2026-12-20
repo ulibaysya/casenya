@@ -79,9 +79,8 @@ func AsKnifeTags(knife csgoapi.SkinNotGrouped) []item.Tag {
 			Value: string(itemtag.CategoryKnife),
 		},
 		{
-			Key: string(itemtag.KeyKnifeType),
-			// TODO normalize
-			Value: string(knife.Weapon.Name),
+			Key:   string(itemtag.KeyKnifeType),
+			Value: NormalizeName(string(knife.Weapon.Name)),
 		},
 		{
 			Key:   string(itemtag.KeyPattern),
@@ -105,9 +104,8 @@ func AsGlovesTags(gloves csgoapi.SkinNotGrouped) []item.Tag {
 			Value: string(itemtag.CategoryGloves),
 		},
 		{
-			Key: string(itemtag.KeyGlovesType),
-			// TODO normalize
-			Value: string(gloves.Weapon.Name),
+			Key:   string(itemtag.KeyGlovesType),
+			Value: NormalizeName(string(gloves.Weapon.Name)),
 		},
 		{
 			Key:   string(itemtag.KeyPattern),
