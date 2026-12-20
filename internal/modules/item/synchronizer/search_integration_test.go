@@ -13,24 +13,6 @@ import (
 	"github.com/ulibaysya/casenya/tests/integration/postgres"
 )
 
-func TestSearch_NotFound(t *testing.T) {
-	r := require.New(t)
-
-	db := postgres.NewTestDB(t)
-	defer db.Close()
-
-	ctx, cancel := context.WithTimeout(t.Context(), time.Second*5)
-	defer cancel()
-
-	sync := synchronization{
-		conn: db,
-	}
-
-	gotFoundItem, err := sync.searchItem(ctx, "", nil, "")
-	r.ErrorIs(err, item.ErrNotFound)
-	r.Equal(foundItem{}, gotFoundItem)
-}
-
 func TestSearch_ByExternalID(t *testing.T) {
 	r := require.New(t)
 
@@ -117,4 +99,22 @@ func TestSearch_ByName(t *testing.T) {
 		hash:         someItemHash[:],
 		byExtID: false,
 	}, gotFoundItem)
+}
+
+func TestSearch_NotFound(t *testing.T) {
+	r := require.New(t)
+
+	db := postgres.NewTestDB(t)
+	defer db.Close()
+
+	ctx, cancel := context.WithTimeout(t.Context(), time.Second*5)
+	defer cancel()
+
+	sync := synchronization{
+		conn: db,
+	}
+
+	gotFoundItem, err := sync.searchItem(ctx, "", nil, "")
+	r.ErrorIs(err, item.ErrNotFound)
+	r.Equal(foundItem{}, gotFoundItem)
 }
