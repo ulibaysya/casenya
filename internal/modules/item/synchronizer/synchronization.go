@@ -41,9 +41,9 @@ func (s *Synchronizer) StartSync(ctx context.Context) (_ item.Synchronization, e
 	}
 
 	return &synchronization{
-		logger:    s.logger,
-		conn:      conn,
-		syncStart: start,
+		logger: s.logger,
+		conn:   conn,
+		start:  start,
 	}, nil
 }
 
@@ -54,9 +54,9 @@ type syncConn interface {
 }
 
 type synchronization struct {
-	logger    *slog.Logger
-	conn      syncConn
-	syncStart time.Time
+	logger *slog.Logger
+	conn   syncConn
+	start  time.Time
 }
 
 func (s *synchronization) End(ctx context.Context) error {

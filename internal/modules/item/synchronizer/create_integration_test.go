@@ -21,11 +21,10 @@ func TestItemCreate_EmptyTags(t *testing.T) {
 	db := postgres.NewTestDB(t)
 	defer db.Close()
 
-	syncStart := time.Date(2000, time.January, 1, 0, 0, 0, 0, time.UTC)
 	sync := &synchronization{
-		logger:    pkgslog.DiscardLogger,
-		conn:      db,
-		syncStart: syncStart,
+		logger: pkgslog.DiscardLogger,
+		conn:   db,
+		start:  time.Date(2000, time.January, 1, 0, 0, 0, 0, time.UTC),
 	}
 
 	ctx, cancel := context.WithTimeout(t.Context(), time.Second*5)
@@ -59,9 +58,9 @@ func TestItemCreate_EmptyTags(t *testing.T) {
 	// 1 because db is empty, sequence is resetted. We require empty database with all the migrations applied when running integration tests
 	r.Equal(int64(1), checkQuery.ID, "item id")
 	r.Equal(extItem.ImageURL, checkQuery.ImageURL, "image url")
-	r.WithinDuration(syncStart, checkQuery.AddedAt, 0, "created at")
+	r.WithinDuration(sync.start, checkQuery.AddedAt, 0, "created at")
 	r.Equal(extItem.ID, checkQuery.ExternalID, "external id")
-	r.WithinDuration(syncStart, checkQuery.LastSyncedAt, 0, "last synced at")
+	r.WithinDuration(sync.start, checkQuery.LastSyncedAt, 0, "last synced at")
 	r.Equal(extItem.Hash(), checkQuery.Hash, "hash")
 }
 
@@ -71,11 +70,10 @@ func TestItemCreate_WithTags(t *testing.T) {
 	db := postgres.NewTestDB(t)
 	defer db.Close()
 
-	syncStart := time.Date(2000, time.January, 1, 0, 0, 0, 0, time.UTC)
 	sync := &synchronization{
-		logger:    pkgslog.DiscardLogger,
-		conn:      db,
-		syncStart: syncStart,
+		logger: pkgslog.DiscardLogger,
+		conn:   db,
+		start:  time.Date(2000, time.January, 1, 0, 0, 0, 0, time.UTC),
 	}
 
 	ctx, cancel := context.WithTimeout(t.Context(), time.Second*5)

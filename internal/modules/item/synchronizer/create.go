@@ -24,7 +24,7 @@ func (s *synchronization) createItem(ctx context.Context, extItem item.ExternalI
 		RETURNING id;
 	`
 	var itemID int64
-	if err = tx.QueryRow(ctx, itemInsertSQL, extItem.Name, extItem.ImageURL, s.syncStart).Scan(&itemID); err != nil {
+	if err = tx.QueryRow(ctx, itemInsertSQL, extItem.Name, extItem.ImageURL, s.start).Scan(&itemID); err != nil {
 		return fmt.Errorf("inserting item: %w", err)
 	}
 
@@ -32,7 +32,7 @@ func (s *synchronization) createItem(ctx context.Context, extItem item.ExternalI
 		INSERT INTO items_syncdata (item_id, external_id, last_synced_at, hash)
 		VALUES ($1, $2, $3, $4);
 	`
-	if _, err = tx.Exec(ctx, syncdataInsertSQL, itemID, extItem.ID, s.syncStart, extItem.Hash()); err != nil {
+	if _, err = tx.Exec(ctx, syncdataInsertSQL, itemID, extItem.ID, s.start, extItem.Hash()); err != nil {
 		return fmt.Errorf("inserting item sync data: %w", err)
 	}
 
