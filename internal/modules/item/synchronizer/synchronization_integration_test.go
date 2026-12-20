@@ -55,6 +55,9 @@ func TestSynchronizer_StartAlreadyStartedSync(t *testing.T) {
 
 	sync, err := syncer.StartSync(ctx)
 	if err == nil {
+		// TODO we do it because db.Close drops db.
+		// but it can't because this non-nil Synchronization holds conn
+		// probably we should use drop WITH (FORCE)
 		r.NoError(sync.End(ctx), "ending non-nil sync")
 	}
 	r.ErrorIs(err, item.ErrSyncAlreadyStarted)
