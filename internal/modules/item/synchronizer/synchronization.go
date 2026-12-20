@@ -41,6 +41,7 @@ func (s *Synchronizer) StartSync(ctx context.Context) (_ item.Synchronization, e
 	}
 
 	return &synchronization{
+		// TODO add logger with some unique synchronization ID
 		logger: s.logger,
 		conn:   conn,
 		start:  start,
