@@ -62,6 +62,7 @@ func NewTestDB(t *testing.T) TestDB {
 	}
 }
 
+// TODO move it to t.Cleanup
 func (d TestDB) Close() {
 	d.t.Helper()
 	r := require.New(d.t)
