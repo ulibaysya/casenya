@@ -41,6 +41,8 @@ const (
 type Variant string
 
 const (
+	VariantUnknown Variant = "unknown"
+
 	// Normal
 	VariantNorm Variant = "norm"
 

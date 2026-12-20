@@ -160,13 +160,15 @@ func AsWear(wear csgoapi.Wear) itemtag.Wear {
 	}
 }
 
-// TODO how to handle if caller passes both true?
 func AsVariant(stattrak bool, souvenir bool) itemtag.Variant {
-	if stattrak {
+	switch {
+	case stattrak && souvenir:
+		return itemtag.VariantUnknown
+	case stattrak:
 		return itemtag.VariantST
-	}
-	if souvenir {
+	case souvenir:
 		return itemtag.VariantSV
+	default:
+		return itemtag.VariantNorm
 	}
-	return itemtag.VariantNorm
 }
