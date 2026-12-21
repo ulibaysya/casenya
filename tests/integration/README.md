@@ -9,6 +9,6 @@ Specify the connection string for these requirements in the `TEST_PG_CONNSTR` en
 
 - Clean database with only migrations applied. It is used as template for test databases
 
-Specify its name in the `TEST_PG_TEMPLATE_DB` environment variable.
+Specify its name in the `TEST_PG_BASE_DB` environment variable.
 
 You can use the Docker Compose in the postgres directory to set up a suitable environment.

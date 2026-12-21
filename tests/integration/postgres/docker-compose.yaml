@@ -1,26 +1,29 @@
 name: casenya-test
+
 services:
-  db:
+  postgres:
     image: postgres:19.0
     environment:
-      POSTGRES_USER: user
+      # TODO this database can be created with ALLOW_CONNECTIONS = false
+      POSTGRES_DB: base_db
       POSTGRES_PASSWORD: password
-      POSTGRES_DB: casenya_test
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U user -d casenya_test"]
-      interval: 5s
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 2s
       timeout: 5s
       retries: 5
     ports:
-      - 54322:5432
-  migrations:
+      - "${TEST_PG_PORT:-54320}:5432"
+
+  goose:
+    # TODO use tag other than latest
     image: ghcr.io/pressly/goose:latest
     depends_on:
-      db:
+      postgres:
         condition: service_healthy
     volumes:
       - ../../../migrations:/migrations
     environment:
       GOOSE_DRIVER: postgres
-      GOOSE_DBSTRING: "postgres://user:password@db:5432/casenya_test?sslmode=disable"
+      GOOSE_DBSTRING: "host=postgres port=5432 dbname=base_db user=postgres password=password sslmode=disable"
     command: ["up"]
