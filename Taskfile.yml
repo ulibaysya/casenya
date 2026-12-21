@@ -7,6 +7,7 @@ env:
 vars:
   RACE: '{{.RACE | default "true"}}'
   RACE_FLAG: '{{if eq .RACE "true"}}-race{{end}}'
+  TEST_PG_COMPOSE: "{{.ROOT_DIR}}/tests/integration/postgres/docker-compose.yaml"
 
 tasks:
   build:
@@ -20,7 +21,16 @@ tasks:
     cmds:
       - go test -count=1 {{.RACE_FLAG}} {{.ROOT_DIR}}/...
   test:integration:
+    requires:
+      vars: [TEST_PG_CONNSTR, TEST_PG_BASE_DB]
     env:
       CGO_ENABLED: 1
     cmds:
       - go test -count=1 {{.RACE_FLAG}} -tags=integration {{.ROOT_DIR}}/...
+  test:integration:up-env:
+    cmds:
+      - docker compose -f {{.TEST_PG_COMPOSE}} up -d --wait postgres
+      - docker compose -f {{.TEST_PG_COMPOSE}} run --rm goose
+  test:integration:down-env:
+    cmds:
+      - docker compose -f {{.ROOT_DIR}}/tests/integration/postgres/docker-compose.yaml down -v

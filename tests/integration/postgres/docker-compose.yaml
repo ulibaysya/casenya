@@ -18,6 +18,7 @@ services:
   goose:
     # TODO use tag other than latest
     image: ghcr.io/pressly/goose:latest
+    restart: "no"
     depends_on:
       postgres:
         condition: service_healthy
