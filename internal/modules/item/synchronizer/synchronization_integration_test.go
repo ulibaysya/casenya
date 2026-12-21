@@ -16,7 +16,6 @@ func TestSynchronizer_StartSync(t *testing.T) {
 	r := require.New(t)
 
 	db := postgres.NewTestDB(t)
-	defer db.Close()
 
 	syncer := New(pkgslog.DiscardLogger, db)
 
@@ -39,7 +38,6 @@ func TestSynchronizer_StartAlreadyStartedSync(t *testing.T) {
 	r := require.New(t)
 
 	db := postgres.NewTestDB(t)
-	defer db.Close()
 
 	ctx := t.Context()
 

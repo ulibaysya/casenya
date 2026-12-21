@@ -19,7 +19,6 @@ func TestItemCreate_EmptyTags(t *testing.T) {
 	r := require.New(t)
 
 	db := postgres.NewTestDB(t)
-	defer db.Close()
 
 	sync := &synchronization{
 		logger: pkgslog.DiscardLogger,
@@ -68,7 +67,6 @@ func TestItemCreate_WithTags(t *testing.T) {
 	r := require.New(t)
 
 	db := postgres.NewTestDB(t)
-	defer db.Close()
 
 	sync := &synchronization{
 		logger: pkgslog.DiscardLogger,

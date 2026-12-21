@@ -21,7 +21,6 @@ func TestSearch_ByExternalID(t *testing.T) {
 	r := require.New(t)
 
 	db := postgres.NewTestDB(t)
-	defer db.Close()
 
 	ctx, cancel := context.WithTimeout(t.Context(), time.Second*5)
 	defer cancel()
@@ -50,7 +49,6 @@ func TestSearch_ByHash(t *testing.T) {
 	r := require.New(t)
 
 	db := postgres.NewTestDB(t)
-	defer db.Close()
 
 	ctx, cancel := context.WithTimeout(t.Context(), time.Second*5)
 	defer cancel()
@@ -79,7 +77,6 @@ func TestSearch_ByName(t *testing.T) {
 	r := require.New(t)
 
 	db := postgres.NewTestDB(t)
-	defer db.Close()
 
 	ctx, cancel := context.WithTimeout(t.Context(), time.Second*5)
 	defer cancel()
@@ -109,7 +106,6 @@ func TestSearch_NotFound(t *testing.T) {
 	r := require.New(t)
 
 	db := postgres.NewTestDB(t)
-	defer db.Close()
 
 	ctx, cancel := context.WithTimeout(t.Context(), time.Second*5)
 	defer cancel()
