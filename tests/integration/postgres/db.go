@@ -70,7 +70,7 @@ func (d TestDB) Close() {
 	ctx, cancel := context.WithTimeout(context.Background(), time.Second*5)
 	defer cancel()
 
-	dropTestDBSQL := fmt.Sprintf(`DROP DATABASE %s`, pgx.Identifier{d.Config().ConnConfig.Database}.Sanitize())
+	dropTestDBSQL := fmt.Sprintf(`DROP DATABASE %s WITH (FORCE)`, pgx.Identifier{d.Config().ConnConfig.Database}.Sanitize())
 	_, err := d.serviceDBConn.Exec(ctx, dropTestDBSQL)
 	r.NoErrorf(err, "deleting test database %q", d.Config().ConnConfig.Database)
 
