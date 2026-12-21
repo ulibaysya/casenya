@@ -1,0 +1,9 @@
+# Required variables for integration tests 
+
+# PostgreSQL
+# Default values can be used with compose lying in test/integration/postgres
+
+# Can be used to configure container listening port
+# export TEST_PG_PORT=5432
+export TEST_PG_BASE_DB=base_db
+export TEST_PG_CONNSTR="host=127.0.0.1 port=${TEST_PG_PORT:-54320} dbname=postgres user=postgres password=password"
