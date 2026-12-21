@@ -9,7 +9,6 @@ import (
 	"github.com/ulibaysya/casenya/pkg/db"
 )
 
-// TODO complete
 // TODO possible optimization with CTE insert (insert into items table in CTE, then use item ID from CTE to insert to items_syncdata)
 func (s *synchronization) createItem(ctx context.Context, extItem item.ExternalItem) error {
 	tx, err := s.conn.Begin(ctx)
