@@ -2,7 +2,7 @@
 
 -- Add new column to items
 ALTER TABLE items
-    ADD COLUMN added_at timestamptz NOT NULL DEFAULT NOW();
+    ADD COLUMN created_at timestamptz NOT NULL DEFAULT NOW();
 
 -- Add is_sync_managed column to tags keys
 ALTER TABLE item_tag_keys
@@ -47,7 +47,7 @@ JOIN (
 ) AS v(key, value) ON v.key = k.name;
 
 -- Sync table
-CREATE TABLE items_syncdata (
+CREATE TABLE items_sync_data (
     item_id bigint PRIMARY KEY REFERENCES items (id) ON DELETE CASCADE,
     external_id text NOT NULL UNIQUE,
     last_synced_at timestamptz NOT NULL DEFAULT NOW(),
@@ -63,7 +63,7 @@ INSERT INTO items_synchronization (start_date) VALUES ('-infinity');
 -- +goose Down
 DROP TABLE items_synchronization;
 
-DROP TABLE items_syncdata;
+DROP TABLE items_sync_data;
 
 WITH values_to_del AS (
     SELECT v.id
@@ -89,4 +89,4 @@ ALTER TABLE item_tag_keys
     DROP COLUMN is_sync_managed;
 
 ALTER TABLE items
-    DROP COLUMN added_at;
+    DROP COLUMN created_at;
