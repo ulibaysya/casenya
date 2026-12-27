@@ -1,0 +1,12 @@
+Consider restructuring, so way a lot requests can be used:
+
+1. Search ALL items in 3 SQL requiests instead of using 3 SQL requests for each
+item
+
+2. Update ALL items with unchanged hash in 1 request instead of updating each
+item in each request
+
+3. Consider heavy usage of CTEs for inserts and entire updates
+
+4. All sync operation can be handled in one request using CTEs at all instead
+of thousands requests.
