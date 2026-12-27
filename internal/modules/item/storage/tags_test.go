@@ -1,22 +1,13 @@
-package synchronizer
+package storage
 
 import (
-	"strings"
 	"testing"
 
 	"github.com/stretchr/testify/require"
 	"github.com/ulibaysya/casenya/internal/modules/item"
 )
 
-func NormalizeSQL(sql string) string {
-	sql = strings.TrimSpace(sql)
-	sql = strings.Join(strings.Fields(sql), " ")
-	sql = strings.ReplaceAll(sql, " ,", ",")
-	sql = strings.ReplaceAll(sql, ", ", ",")
-	return sql
-}
-
-func TestBuildTagsValues(t *testing.T) {
+func TestBuildTagsSQLValues(t *testing.T) {
 	r := require.New(t)
 
 	tests := []struct {
@@ -67,9 +58,9 @@ func TestBuildTagsValues(t *testing.T) {
 
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
-			gotValues, gotArgs := buildTagsValues(test.tags)
+			gotValues, gotArgs := buildTagsSQLValues(test.tags)
 
-			r.Equal(NormalizeSQL(test.values), NormalizeSQL(gotValues), "sql values")
+			r.Equal(normalizeSQL(test.values), normalizeSQL(gotValues), "sql values")
 			r.Equal(test.args, gotArgs, "arguments")
 		})
 	}
