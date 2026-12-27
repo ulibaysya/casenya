@@ -2,12 +2,11 @@ package item
 
 import (
 	"context"
+	"time"
 )
 
-type Synchronization interface {
-	// Don't to anything with Synchronization after End returns nil error
-	End(ctx context.Context) error
-
-	// Sync shouldn't be called from several goroutines
-	Sync(ctx context.Context, item ExternalItem) error
+type SynchronizationLock struct {
+	// Don't do anything with SynchronizationLock after Unlock returns nil error
+	Unlock func(ctx context.Context) error
+	AcquiredAt time.Time
 }
