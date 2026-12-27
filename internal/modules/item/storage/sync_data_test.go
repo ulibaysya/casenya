@@ -1,4 +1,4 @@
-package synchronizer
+package storage
 
 import (
 	"testing"
@@ -27,7 +27,7 @@ func TestBuildUpdateSyncDataSQL(t *testing.T) {
 			lastSyncedAt: someTime,
 			itemID:       someItemID,
 			sql: `
-				UPDATE items_syncdata 
+				UPDATE items_sync_data 
 				SET last_synced_at = $1
 				WHERE item_id = $2;
 			`,
@@ -39,7 +39,7 @@ func TestBuildUpdateSyncDataSQL(t *testing.T) {
 			itemID:       someItemID,
 			externalID:   someExternalID,
 			sql: `
-				UPDATE items_syncdata 
+				UPDATE items_sync_data 
 				SET last_synced_at = $1,
 					external_id = $3
 				WHERE item_id = $2;
@@ -50,8 +50,8 @@ func TestBuildUpdateSyncDataSQL(t *testing.T) {
 
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
-			sql, args := buildSyncDataUpdateSQL(test.lastSyncedAt, test.itemID, test.externalID)
-			r.Equal(NormalizeSQL(test.sql), NormalizeSQL(sql))
+			sql, args := buildUpdateSyncDataSQL(test.lastSyncedAt, test.itemID, test.externalID)
+			r.Equal(normalizeSQL(test.sql), normalizeSQL(sql))
 			r.Equal(test.args, args)
 		})
 	}
