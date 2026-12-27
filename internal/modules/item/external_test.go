@@ -110,7 +110,7 @@ func TestExternalItem_IDGen(t *testing.T) {
 			},
 		},
 		{
-			name: "OnlySeveralNonEmptyTag",
+			name: "OnlySeveralNonEmptyTags",
 			externalItem: ExternalItem{
 				Tags: []Tag{
 					{
@@ -124,6 +124,38 @@ func TestExternalItem_IDGen(t *testing.T) {
 					{
 						Key:   "k3",
 						Value: "v3",
+					},
+				},
+			},
+			id: func() (bytes []byte) {
+				for range 2 {
+					bytes = append(bytes, eightZero...)
+				}
+				bytes = binary.LittleEndian.AppendUint64(bytes, 3)
+				for i := 1; i <= 3; i++ {
+					bytes = binary.LittleEndian.AppendUint64(bytes, 2)
+					bytes = fmt.Appendf(bytes, "k%d", i)
+					bytes = binary.LittleEndian.AppendUint64(bytes, 2)
+					bytes = fmt.Appendf(bytes, "v%d", i)
+				}
+				return
+			},
+		},
+		{
+			name: "OnlySeveralUnsortedEmptyTag",
+			externalItem: ExternalItem{
+				Tags: []Tag{
+					{
+						Key:   "k3",
+						Value: "v3",
+					},
+					{
+						Key:   "k1",
+						Value: "v1",
+					},
+					{
+						Key:   "k2",
+						Value: "v2",
 					},
 				},
 			},
@@ -185,7 +217,6 @@ func TestExternalItem_IDGen(t *testing.T) {
 			for _, b := range test.id() {
 				toPrint += fmt.Sprintf(`\x%x`, b)
 			}
-			t.Log(toPrint)
 			r.Equal(test.id(), gotID, "ids equality")
 		})
 	}
