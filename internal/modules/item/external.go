@@ -48,3 +48,9 @@ func (i ExternalItem) id() []byte {
 
 	return id
 }
+
+type ExternalItemRef struct {
+	ID                  int64
+	Hash                []byte
+	MatchedByExternalID bool
+}
